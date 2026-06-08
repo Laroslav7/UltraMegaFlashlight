@@ -185,7 +185,6 @@ const actions = {
 };
 
 function init() {
-    initStaticHtmlHelpers();
     buildMadness();
     bindActions();
     initBrightness();
@@ -194,19 +193,6 @@ function init() {
     bootPremiumAds();
     maybeSecretEasterEgg();
     playAnthem();
-}
-
-
-function initStaticHtmlHelpers() {
-    const year = $('#currentYear');
-    if (year) year.textContent = String(new Date().getFullYear());
-    const counter = $('#visitorCounter');
-    if (counter) {
-        const seed = Number(counter.dataset.seed || 13371337);
-        const next = Number(localStorage.getItem('umfVisitorCounter') || seed) + 1;
-        localStorage.setItem('umfVisitorCounter', String(next));
-        counter.innerHTML = String(next).padStart(10, '0').split('').map((digit) => `<span>${digit}</span>`).join('');
-    }
 }
 
 function buildMadness() {
@@ -244,31 +230,12 @@ function initPayment() {
     $$('.buy-button').forEach((button) => button.addEventListener('click', () => {
         $('#payment')?.classList.remove('hidden');
         $('#selectedPlan').textContent = button.dataset.plan;
-        const selectedPlanInput = $('#selectedPlanInput');
-        if (selectedPlanInput) selectedPlanInput.value = button.dataset.plan;
         location.hash = 'payment';
     }));
-    $('#paymentForm')?.addEventListener('submit', async (event) => {
+    $('#paymentForm')?.addEventListener('submit', (event) => {
         event.preventDefault();
-        const form = event.currentTarget;
-        const result = $('#paymentResult');
-        result?.classList.remove('hidden');
-        if (result) result.textContent = 'Связываемся с PHP-кассой фотонов...';
-        try {
-            const response = await fetch(form.action, {
-                method: 'POST',
-                body: new FormData(form),
-                headers: { Accept: 'application/json' }
-            });
-            const payload = await response.json();
-            if (!response.ok || !payload.ok) throw new Error(payload.message || 'PHP-касса внезапно стала серьёзной.');
-            if (result) {
-                result.innerHTML = `${escapeHtml(payload.message)}<br><small>Платёж ${escapeHtml(payload.paymentId)} · карта ${escapeHtml(payload.maskedCard)} · тариф ${escapeHtml(payload.plan)}</small><br><small>${escapeHtml(payload.note)}</small>`;
-            }
-            sparkle();
-        } catch (error) {
-            if (result) result.textContent = `Оплата драматически не прошла: ${error.message}`;
-        }
+        $('#paymentResult')?.classList.remove('hidden');
+        sparkle();
     });
 }
 
